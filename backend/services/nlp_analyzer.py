@@ -4,6 +4,7 @@ Optimized for ultra-low memory cloud hosting (Render 512MB RAM limit).
 """
 
 from typing import Any
+import os
 import re
 
 
@@ -34,6 +35,12 @@ class NLPAnalyzer:
         if self.attempted:
             return
         self.attempted = True
+
+        # Avoid loading large PyTorch/Transformers models on low-memory hosts (e.g. Render 512MB)
+        # unless explicitly enabled via ENABLE_TRANSFORMER_MODELS=true.
+        if os.getenv("ENABLE_TRANSFORMER_MODELS", "false").strip().lower() not in {"1", "true", "yes"}:
+            print("INFO: NLPAnalyzer using memory-safe linguistic analyzer (ENABLE_TRANSFORMER_MODELS not enabled).")
+            return
 
         try:
             import torch

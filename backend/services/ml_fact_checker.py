@@ -4,6 +4,7 @@ Optimized for ultra-low memory cloud hosting (Render 512MB RAM limit).
 """
 
 from typing import Dict, Any
+import os
 
 
 class MLFactChecker:
@@ -24,6 +25,12 @@ class MLFactChecker:
         if self.attempted:
             return
         self.attempted = True
+
+        # Avoid loading large PyTorch/Transformers models on low-memory hosts (e.g. Render 512MB)
+        # unless explicitly enabled via ENABLE_TRANSFORMER_MODELS=true.
+        if os.getenv("ENABLE_TRANSFORMER_MODELS", "false").strip().lower() not in {"1", "true", "yes"}:
+            print("INFO: MLFactChecker using memory-safe pattern analyzer (ENABLE_TRANSFORMER_MODELS not enabled).")
+            return
 
         try:
             import torch
